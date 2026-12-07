@@ -1,0 +1,42 @@
+name: Build Football IQ APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Prepare project
+        run: |
+          mkdir -p web
+          mkdir -p android/app/src/main/java/com/footballiq/app
+          mkdir -p android/app/src/main/res/values
+          cp index.html questions.js config.js manifest.json sw.js icon.svg web/
+          cp settings.gradle gradle.properties android/
+          cp build.gradle android/app/
+          cp AndroidManifest.xml android/app/src/main/
+          cp MainActivity.java android/app/src/main/java/com/footballiq/app/
+          cp styles.xml android/app/src/main/res/values/
+          echo "plugins { id 'com.android.application' version '8.7.3' apply false }" > android/build.gradle
+          echo "window.FOOTBALL_IQ_SERVER='https://football-iq-mk93.onrender.com';" > web/config.js
+      - run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+      - run: npm test
+      - run: gradle -p android :app:assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Football-IQ-MK93-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
