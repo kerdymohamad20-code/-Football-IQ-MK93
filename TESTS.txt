@@ -1,0 +1,1 @@
+V6: npm test passed locally (health, assets, Android CORS, two-player room, score, duplicate answers, room completion). Node syntax checked for server and inline UI script. Android SDK build, real device, remote image loading, deployment and billing not tested.
