@@ -11,23 +11,18 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-
       - uses: android-actions/setup-android@v4
         with:
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
-
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-
       - name: Prepare project
         run: |
           mkdir -p web
@@ -41,13 +36,23 @@ jobs:
           cp styles.xml android/app/src/main/res/values/
           echo "plugins { id 'com.android.application' version '8.7.3' apply false }" > android/build.gradle
           echo "window.FOOTBALL_IQ_SERVER='https://football-iq-mk93.onrender.com';" > web/config.js
-
+      - name: Add Android launcher icon
+        run: |
+          mkdir -p android/app/src/main/res/drawable
+          cat > android/app/src/main/res/drawable/ic_launcher.xml <<'EOF'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp" android:height="108dp"
+              android:viewportWidth="192" android:viewportHeight="192">
+              <path android:fillColor="#14281C" android:pathData="M40,0 H152 Q192,0 192,40 V152 Q192,192 152,192 H40 Q0,192 0,152 V40 Q0,0 40,0 Z"/>
+              <path android:fillColor="#A8FF61" android:pathData="M96,34 A62,62 0,1 1,96,158 A62,62 0,1 1,96,34 Z"/>
+              <path android:fillColor="#14281C" android:strokeColor="#14281C" android:strokeWidth="7" android:pathData="M96,67 L123,87 L113,120 L79,120 L69,87 Z M96,67 V34 M123,87 L155,75 M113,120 L132,145 M79,120 L60,145 M69,87 L37,75"/>
+          </vector>
+          EOF
+          sed -i 's/<application /<application android:icon="@drawable\/ic_launcher" android:roundIcon="@drawable\/ic_launcher" /' android/app/src/main/AndroidManifest.xml
       - name: Test server
         run: npm test
-
       - name: Build APK
         run: gradle -p android :app:assembleDebug --no-daemon
-
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
